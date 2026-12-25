@@ -1,0 +1,15 @@
+.DS_Store
+*.log
+
+/.build/
+/.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcarchive/
+*.dmg
+*.trace/
+*.xcresult/
+
+/.agents/
+/.claude/
+/.codex/

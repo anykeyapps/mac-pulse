@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>PulseGroup</key><string>$(PULSE_GROUP)</string>
+<key>PulseTeam</key><string>$(DEVELOPMENT_TEAM)</string>
+<key>LSUIElement</key><true/>
+<key>CFBundleURLTypes</key><array><dict>
+<key>CFBundleURLSchemes</key><array><string>macpulse</string></array>
+</dict></array>
+</dict></plist>

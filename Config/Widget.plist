@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>PulseGroup</key><string>$(PULSE_GROUP)</string>
+<key>PulseTeam</key><string>$(DEVELOPMENT_TEAM)</string>
+<key>NSExtension</key><dict>
+<key>NSExtensionPointIdentifier</key><string>com.apple.widgetkit-extension</string>
+</dict>
+</dict></plist>

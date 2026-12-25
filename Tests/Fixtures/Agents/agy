@@ -1,0 +1,4 @@
+#!/bin/sh
+if [ -d "${0%/*}/counts" ]; then printf . >> "${0%/*}/counts/agy-${1##*/}"; fi
+if [ "$1" = login ]; then echo 'Logged in as synthetic';exit 0;fi
+echo '{"command":{"data":{"groups":[{"name":"Gemini","buckets":[{"window":"5h","remaining_fraction":0.81},{"window":"weekly","remaining_fraction":0.56}]}]}}}'

@@ -1,0 +1,8 @@
+#!/bin/sh
+if [ -d "${0%/*}/counts" ]; then printf . >> "${0%/*}/counts/codex-${1##*/}"; fi
+if [ "$1" = login ]; then echo 'Logged in using ChatGPT';exit 0;fi
+read init
+echo '{"id":1,"result":{}}'
+read ready
+read request
+echo '{"id":2,"result":{"rateLimits":{"primary":{"usedPercent":36,"windowDurationMins":300},"secondary":{"usedPercent":68,"windowDurationMins":10080}}}}'
