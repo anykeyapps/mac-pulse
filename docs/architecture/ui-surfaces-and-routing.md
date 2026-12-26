@@ -32,6 +32,14 @@ Mac Pulse uses a native AppKit `NSStatusItem` (`variableLength`) rather than Swi
 - Reopening the app from Finder or Spotlight (`applicationShouldHandleReopen`) opens **Settings → General**.
 - Otherwise `PanelNavigation` expands the requested diagnostic section (`.ram` details or the specific `Provider` row) inside the popover or floating panel.
 
+## Reordering menu bar metrics
+
+In **Settings → Menu Bar**, `MenuSettings` uses `reorderable()` and `reorderContainer` when built with the macOS 27 or later SDK and running on macOS 27 or later. `MacPulse.xcodeproj` defines `MACOS26_SDK` for `macosx26*` SDKs so the compiler omits the macOS 27 declarations before the runtime availability check.
+
+Builds with the macOS 26 SDK use local drag and drop on every supported Mac. Builds with the macOS 27 SDK use the same path on macOS 26. A line marks active insertion points that change the order, including above or below an expanded agent row, while hovering over the row's current slot or cancelling leaves the order unchanged.
+
+Both paths, the arrow keys, and VoiceOver actions use `MenuOptions.move`. It reorders visible rows while preserving the positions of uninstalled agents. Signed-out agents appear in Settings but cannot be dragged.
+
 ## Widget publication & timelines (`WidgetPublisher` & `PulseWidget`)
 
 - `WidgetPublisher` (`App/WidgetPublisher.swift`) serializes `WidgetSnapshot` atomically to `SharedGroup.url` (`pulse-v1.json`) on a `.utility` queue and syncs `prefs.language` into `SharedGroup.defaults`.
@@ -48,4 +56,4 @@ Mac Pulse uses a native AppKit `NSStatusItem` (`variableLength`) rather than Swi
 - `App/Launch.swift`, `App/WindowRouter.swift`, `App/Hotkeys/GlobalHotkeyCenter.swift`, `App/WidgetPublisher.swift`, `App/Notifications.swift`
 - `App/Menu/`, `App/Panel/`, `App/Settings/`, `App/Updates/`, `App/Monitoring/AlertCoordinator.swift`
 - `Shared/WidgetFace.swift`, `Widget/PulseWidget.swift`
-- `Sources/PulseCore/MenuLayout.swift`, `Sources/PulseCore/AppRoute.swift`, `Sources/PulseCore/AlertPolicy.swift`
+- `Sources/PulseCore/MenuLayout.swift`, `Sources/PulseCore/Preferences.swift`, `Sources/PulseCore/AppRoute.swift`, `Sources/PulseCore/AlertPolicy.swift`

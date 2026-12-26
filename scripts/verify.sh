@@ -13,6 +13,8 @@ build=(xcodebuild -project MacPulse.xcodeproj -scheme MacPulse -destination plat
 app=.build/Xcode/Build/Products/Release/MacPulse.app
 widget="$app/Contents/PlugIns/PulseWidget.appex"
 helper="$app/Contents/MacOS/ClaudeBridge"
+minimum=$(plutil -extract LSMinimumSystemVersion raw "$app/Contents/Info.plist")
+test "$minimum" = 26.0
 test "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = com.anykey.MacPulse
 test "$(plutil -extract CFBundleIdentifier raw "$widget/Contents/Info.plist")" = com.anykey.MacPulse.Widget
 group=$(plutil -extract PulseGroup raw "$app/Contents/Info.plist")
@@ -25,6 +27,11 @@ done
 for binary in "$app/Contents/MacOS/MacPulse" "$widget/Contents/MacOS/PulseWidget" "$helper"; do
   test -x "$binary"
   test "$(lipo -archs "$binary")" = arm64
+  minos=$(xcrun vtool -show-build "$binary" | awk '$1 == "minos" {print $2}')
+  if [[ "$minos" != "$minimum" ]]; then
+    echo "Expected macOS $minimum, found $minos in $binary" >&2
+    exit 1
+  fi
   entitlements=$(codesign --display --entitlements - --xml "$binary")
   if debug=$(plutil -extract 'com\.apple\.security\.get-task-allow' raw - <<<"$entitlements" 2>/dev/null) &&
       [[ "$debug" == true ]]; then

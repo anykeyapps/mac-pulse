@@ -14,7 +14,7 @@ xcodebuild -project MacPulse.xcodeproj -scheme MacPulse -destination 'platform=m
   -derivedDataPath .build/Xcode -configuration Release build
 ```
 
-Requires Xcode with the **macOS 27.0 SDK** on Apple Silicon (`arm64`) and Swift 6.2.
+Build on Apple Silicon (`arm64`) with **Xcode 26 or later** and its bundled macOS SDK. The app, widget, helper, and Swift package target **macOS 26.0**. The package requires Swift 6.2 or later. [Metric reordering](./architecture/ui-surfaces-and-routing.md#reordering-menu-bar-metrics) works with both the macOS 26 and 27 SDKs.
 
 ## Interactive runs & launch flags
 
@@ -58,13 +58,15 @@ How tests isolate state and mock external dependencies: [`conventions/testing-an
 scripts/verify.sh
 ```
 
+With multiple Xcode versions installed, select one for a single run, for example `DEVELOPER_DIR=/Applications/Xcode-26.app/Contents/Developer scripts/verify.sh`. Use the path to your copy of Xcode.
+
 Runs in order:
 1. `bash -n` syntax checks on `scripts/*.sh` and `Tests/Fixtures/Agents/*`.
 2. `clang -Wall -Wextra -Werror -fsyntax-only scripts/measure.c`.
 3. `plutil -lint` on `Config/*.plist`, `Config/*.entitlements`, and `MacPulse.xcodeproj/project.pbxproj`.
 4. `swift build` and `swift test`.
 5. `xcodebuild ... test` (`AppTests`) and `xcodebuild ... -configuration Release build`.
-6. Bundle validation on `MacPulse.app`, `PulseWidget.appex`, and `ClaudeBridge`: bundle IDs, `PulseGroup` entitlement match, `arm64` architecture, absence of `get-task-allow` on Release binaries, version parity, and `codesign --verify --deep --strict`.
+6. Validate bundle IDs, `PulseGroup` entitlements, version parity, and signatures with `codesign --verify --deep --strict`. Check that the app, widget, and helper are `arm64` binaries with the same minimum macOS version and no `get-task-allow` entitlement.
 7. `git diff --check` and `git diff --cached --check`.
 
 ## Formatting

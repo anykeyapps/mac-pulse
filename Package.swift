@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "MacPulseKit",
-    platforms: [.macOS("27.0")],
+    platforms: [.macOS(.v26)],
     products: [
         .library(name: "PulseCore", targets: ["PulseCore"]),
         .library(name: "PulseSources", targets: ["PulseSources"]),

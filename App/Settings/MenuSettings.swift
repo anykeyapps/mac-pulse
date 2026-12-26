@@ -53,18 +53,7 @@ struct MenuSettings: View {
                 Spacer()
                 Button(l("Defaults")) { c.prefs.menu = MenuOptions() }.buttonStyle(.link)
             }
-            Card {
-                VStack(spacing: 4) {
-                    ForEach(order) { key in
-                        metricRow(key)
-                    }.reorderable()
-                }.reorderContainer(for: MenuMetric.self) { change in
-                    switch change.destination.position {
-                    case .before(let target): reorder(change.sources, before: target)
-                    case .end: reorder(change.sources, before: nil)
-                    }
-                }
-            }
+            Card { metricRows }
             Text(l("Drag a row by its handle to reorder.")).font(.caption).foregroundStyle(.secondary)
             Text(l("Quota display")).font(.headline)
             HStack {
@@ -96,7 +85,35 @@ struct MenuSettings: View {
         }
     }
 
-    private func metricRow(_ key: MenuMetric) -> some View {
+    @ViewBuilder private var metricRows: some View {
+        // SwiftUI 8 introduces stack reordering. The macOS 26 SDK has no declarations for it.
+        #if MACOS26_SDK
+            localDragRows
+        #else
+            if #available(macOS 27.0, *) {
+                VStack(spacing: 4) {
+                    ForEach(order) { key in
+                        metricRow(key)
+                    }.reorderable()
+                }.reorderContainer(for: MenuMetric.self) { change in
+                    switch change.destination.position {
+                    case .before(let target): reorder(change.sources, before: target)
+                    case .end: reorder(change.sources, before: nil)
+                    }
+                }
+            } else {
+                localDragRows
+            }
+        #endif
+    }
+
+    var localDragRows: some View {
+        LocalDragRows(order: order, canDrop: canDrop, drop: drop) { key, dragging in
+            metricRow(key, dragging: dragging)
+        }
+    }
+
+    private func metricRow(_ key: MenuMetric, dragging: Binding<MenuMetric?>? = nil) -> some View {
         let hint = key.provider.flatMap(c.signInHint)
         let enabled = hint == nil
         return MetricRow { over in
@@ -111,6 +128,7 @@ struct MenuSettings: View {
                     .accessibilityLabel(l("Reorder") + " " + key.name(l))
                     .accessibilityAction(named: Text(l("Move up"))) { _ = step(key, -1) }
                     .accessibilityAction(named: Text(l("Move down"))) { _ = step(key, 1) }
+                    .modifier(MetricDragHandle(key: key, language: l, dragging: enabled ? dragging : nil))
                 if let p = key.provider {
                     p.icon(size: 14).frame(width: 22)
                     if let hint {
@@ -153,13 +171,30 @@ struct MenuSettings: View {
         c.prefs.menu.move(sources, before: target, visible: visible)
     }
 
+    func canDrop(_ source: MenuMetric, on row: MenuMetric, edge: MetricDropEdge) -> Bool {
+        guard source.provider.map(c.authorized.contains) ?? true else { return false }
+        let visible = order
+        guard let from = visible.firstIndex(of: source), let to = visible.firstIndex(of: row) else {
+            return false
+        }
+        let slot = edge == .before ? to : to + 1
+        return slot != from && slot != from + 1
+    }
+
+    func drop(_ source: MenuMetric, on row: MenuMetric, edge: MetricDropEdge) {
+        guard canDrop(source, on: row, edge: edge) else { return }
+        let visible = order
+        guard let index = visible.firstIndex(of: row) else { return }
+        let next = edge == .before ? index : index + 1
+        reorder([source], before: visible.indices.contains(next) ? visible[next] : nil)
+    }
+
     private func step(_ key: MenuMetric, _ direction: Int) -> KeyPress.Result {
         let visible = order
         guard let from = visible.firstIndex(of: key), visible.indices.contains(from + direction) else {
             return .ignored
         }
-        let next = direction < 0 ? from - 1 : from + 2
-        reorder([key], before: visible.indices.contains(next) ? visible[next] : nil)
+        drop(key, on: visible[from + direction], edge: direction < 0 ? .before : .after)
         return .handled
     }
 }

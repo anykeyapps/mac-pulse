@@ -5,7 +5,7 @@
 
 ## TL;DR
 
-Mac Pulse runs as a single Dock-less macOS menu bar app (`LSUIElement = true`, Apple Silicon `arm64`, macOS 27.0+) paired with a passive WidgetKit extension (`PulseWidget.appex`) and a short-lived auxiliary CLI helper (`ClaudeBridge`). One `@MainActor` scheduler (`Coordinator`) drives system sampling, single-flight CLI quota requests, Claude FIFO event ingestion, local alert evaluation, offscreen menu bar rendering, and atomic JSON snapshot publication to the shared App Group container.
+Mac Pulse runs as a single Dock-less macOS menu bar app (`LSUIElement = true`, Apple Silicon `arm64`, macOS 26.0+) paired with a passive WidgetKit extension (`PulseWidget.appex`) and a short-lived auxiliary CLI helper (`ClaudeBridge`). One `@MainActor` scheduler (`Coordinator`) drives system sampling, single-flight CLI quota requests, Claude FIFO event ingestion, local alert evaluation, offscreen menu bar rendering, and atomic JSON snapshot publication to the shared App Group container.
 
 ## Target & module graph
 

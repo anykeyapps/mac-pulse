@@ -6,7 +6,7 @@ Guidance for coding agents working in this repository.
 
 ## Project context
 
-[Mac Pulse](./README.md) is a lightweight native macOS menu bar monitor for system metrics (RAM, memory pressure, swap, CPU load, AppleSMC CPU temperature) and AI coding agent quotas (**Codex**, **Antigravity**, **Claude Code**). Targets Apple Silicon (`arm64`) on macOS 27.0+.
+[Mac Pulse](./README.md) is a lightweight native macOS menu bar monitor for system metrics (RAM, memory pressure, swap, CPU load, AppleSMC CPU temperature) and AI coding agent quotas (**Codex**, **Antigravity**, **Claude Code**). Targets Apple Silicon (`arm64`) on macOS 26.0+.
 
 `MacPulse.xcodeproj` builds `MacPulse.app`, the `PulseWidget` WidgetKit extension, and the `ClaudeBridge` status-line helper. The local Swift 6.2 package `MacPulseKit` (`Package.swift`) provides pure domain logic (`PulseCore`) and system/CLI readers (`PulseSources`).
 

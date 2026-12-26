@@ -1,5 +1,6 @@
 import AppKit
 import PulseCore
+import SwiftUI
 import XCTest
 
 @testable import MacPulse
@@ -72,6 +73,96 @@ final class MenuGeometryTests: XCTestCase {
         let show = try XCTUnwrap(draw.swapFrames(from: short, to: full, limit: limit))
         XCTAssertFalse(show(0.5).isTemplate)
         XCTAssertTrue(show(1).isTemplate)
+    }
+
+    @MainActor func testMetricDropUsesBothHalvesOfVariableHeightRows() throws {
+        let suite = "MacPulse.test." + UUID().uuidString
+        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { store.removePersistentDomain(forName: suite) }
+        let c = Coordinator(defaults: store, demo: true)
+        c.authorized = [.codex]
+        c.prefs.menu.order = [.ram, .claude, .codex, .cpu, .swap]
+        let menu = MenuSettings(c: c)
+
+        menu.drop(.ram, on: .codex, edge: MetricDropEdge(y: 31, height: 64))
+        XCTAssertEqual(c.prefs.menu.order, [.ram, .claude, .codex, .cpu, .swap])
+        menu.drop(.ram, on: .codex, edge: MetricDropEdge(y: 32, height: 64))
+        XCTAssertEqual(c.prefs.menu.order, [.codex, .claude, .ram, .cpu, .swap])
+        menu.drop(.codex, on: .swap, edge: MetricDropEdge(y: 30, height: 36))
+        XCTAssertEqual(c.prefs.menu.order, [.ram, .claude, .cpu, .swap, .codex])
+        menu.drop(.codex, on: .ram, edge: MetricDropEdge(y: 1, height: 36))
+        XCTAssertEqual(c.prefs.menu.order, [.codex, .claude, .ram, .cpu, .swap])
+    }
+
+    @MainActor func testMetricDropIgnoresInvalidSourcesAndMissingTargets() throws {
+        let suite = "MacPulse.test." + UUID().uuidString
+        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { store.removePersistentDomain(forName: suite) }
+        let c = Coordinator(defaults: store, demo: true)
+        c.authorized = [.codex, .claude]
+        let menu = MenuSettings(c: c)
+        let original = c.prefs.menu
+        XCTAssertTrue(menu.order.contains(.claude))
+        c.discovered(.codex, .signedOut, URL(fileURLWithPath: "/test/codex"))
+        menu.drop(.codex, on: .ram, edge: .before)
+        XCTAssertEqual(c.prefs.menu, original)
+        c.discovered(.claude, .missing, nil)
+        menu.drop(.ram, on: .claude, edge: .after)
+        XCTAssertEqual(c.prefs.menu, original)
+        menu.drop(.swap, on: .swap, edge: .after)
+        XCTAssertEqual(c.prefs.menu, original)
+    }
+
+    @MainActor func testMetricDropSuppressesNoOpAndInvalidTargets() throws {
+        let suite = "MacPulse.test." + UUID().uuidString
+        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { store.removePersistentDomain(forName: suite) }
+        let c = Coordinator(defaults: store, demo: true)
+        c.authorized = [.codex]
+        c.discovered(.claude, .signedOut, URL(fileURLWithPath: "/test/claude"))
+        c.discovered(.agy, .missing, nil)
+        c.prefs.menu.order = [.ram, .claude, .codex, .agy, .cpu, .swap]
+        let menu = MenuSettings(c: c)
+
+        func check(
+            _ source: MenuMetric?, on row: MenuMetric, edge: MetricDropEdge?,
+            indicator: MetricDropEdge?, operation: DropOperation,
+            line: UInt = #line
+        ) {
+            let result = MetricDropEdge.resolve(edge) { candidate in
+                guard let source else { return false }
+                return menu.canDrop(source, on: row, edge: candidate)
+            }
+            XCTAssertEqual(result.indicator, indicator, line: line)
+            XCTAssertEqual(result.operation, operation, line: line)
+        }
+
+        // Dragging .codex (between .claude and .cpu): self and adjacent slot halves are no-ops.
+        check(.codex, on: .codex, edge: .before, indicator: nil, operation: .cancel)
+        check(.codex, on: .codex, edge: .after, indicator: nil, operation: .cancel)
+        check(.codex, on: .claude, edge: .after, indicator: nil, operation: .cancel)
+        check(.codex, on: .cpu, edge: .before, indicator: nil, operation: .cancel)
+
+        // Far halves of neighbors and non-adjacent rows move .codex to a new slot.
+        check(.codex, on: .claude, edge: .before, indicator: .before, operation: .move)
+        check(.codex, on: .cpu, edge: .after, indicator: .after, operation: .move)
+        check(.codex, on: .ram, edge: .before, indicator: .before, operation: .move)
+        check(.codex, on: .swap, edge: .after, indicator: .after, operation: .move)
+
+        // First and last visible boundaries.
+        check(.ram, on: .ram, edge: .before, indicator: nil, operation: .cancel)
+        check(.ram, on: .claude, edge: .before, indicator: nil, operation: .cancel)
+        check(.ram, on: .claude, edge: .after, indicator: .after, operation: .move)
+        check(.swap, on: .swap, edge: .after, indicator: nil, operation: .cancel)
+        check(.swap, on: .cpu, edge: .after, indicator: nil, operation: .cancel)
+        check(.swap, on: .cpu, edge: .before, indicator: .before, operation: .move)
+
+        // External/multi-item sessions are forbidden; missing, signed-out, or nil sources cancel.
+        check(.codex, on: .ram, edge: nil, indicator: nil, operation: .forbidden)
+        check(nil, on: .ram, edge: .before, indicator: nil, operation: .cancel)
+        check(.claude, on: .ram, edge: .before, indicator: nil, operation: .cancel)
+        check(.agy, on: .ram, edge: .before, indicator: nil, operation: .cancel)
+        check(.ram, on: .agy, edge: .before, indicator: nil, operation: .cancel)
     }
 
     func testReorderUsesInsertionPointAndKeepsHiddenSlots() {

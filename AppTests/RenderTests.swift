@@ -5,6 +5,30 @@ import XCTest
 @testable import MacPulse
 
 final class RenderTests: XCTestCase {
+    @MainActor func testLocalDragRowsFitWithExpandedAgentsOnBothAppearances() throws {
+        let suite = "MacPulse.test." + UUID().uuidString
+        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { store.removePersistentDomain(forName: suite) }
+        let c = Coordinator(defaults: store, demo: true)
+        c.example()
+        c.discovered(.claude, .signedOut, URL(fileURLWithPath: "/test/claude"))
+        let available = CGSize(width: 430, height: 800)
+        for (language, appearance) in [("ru", NSAppearance.Name.aqua), ("en", .darkAqua)] {
+            c.prefs.language = language
+            func size(expanded: Set<Provider>) -> CGSize {
+                let rows = MenuSettings(c: c, expanded: expanded).localDragRows
+                let host = NSHostingController(rootView: rows)
+                host.view.appearance = NSAppearance(named: appearance)
+                return host.sizeThatFits(in: available)
+            }
+            let collapsed = size(expanded: [])
+            let expanded = size(expanded: [.codex, .agy])
+            XCTAssertEqual(expanded.width, available.width, accuracy: 0.01)
+            XCTAssertGreaterThan(expanded.height, collapsed.height)
+            XCTAssertEqual(size(expanded: [.claude]), collapsed)
+        }
+    }
+
     @MainActor func testWideMenuPreviewFitsBesideTheScrollbar() throws {
         let suite = "MacPulse.test." + UUID().uuidString
         let store = try XCTUnwrap(UserDefaults(suiteName: suite))

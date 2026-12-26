@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>System metrics and AI coding agent quotas in your Mac’s menu bar.</strong><br>
-  Native monitor for Apple Silicon Macs running macOS 27 or later.
+  Native monitor for Apple Silicon Macs running macOS 26 or later.
 </p>
 
 <p align="center">
@@ -46,7 +46,7 @@
 > [!TIP]
 > Left- or right-click the menu bar readings—or press **`⌃⌥P`** (customizable in **Settings → General**)—to open the live panel, then click the gear icon (or press **`⌘,`**) for **Settings**. If your menu bar is crowded and macOS hides the item, **`⌃⌥P`** still opens a floating panel, or you can open **Mac Pulse** again from Finder or Spotlight to bring **Settings** to the front.
 
-**Requirements:** Apple Silicon Mac (`arm64`) running **macOS 27.0 or later**.
+**Requirements:** Apple Silicon Mac (`arm64`) running **macOS 26.0 or later**.
 
 ## Tour
 
@@ -130,7 +130,7 @@ If another tool modified `statusLine` after setup, automatic restoration stops s
 
 ## Building from source
 
-Requires **Xcode** with the **macOS 27 SDK** on Apple Silicon.
+Build on Apple Silicon with **Xcode 26 or later** and its bundled macOS SDK. The app runs on **macOS 26.0 or later**.
 
 Build the Release app and preview the interactive demo with synthetic data:
 

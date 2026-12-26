@@ -15,6 +15,7 @@
   - UI orchestrators, monitors, and routers (`Launch`, `Coordinator`, `SystemMonitor`, `AgentMonitor`, `AlertCoordinator`, `HardwareObserver`, `WindowRouter`, `MenuDrawing`, `Updates`, `WidgetPublisher`, `AppEnvironment`) are `@MainActor`-isolated.
   - Classes using manual synchronization (`ProcessSlot`, `CancellationFlag`, `ValidatedKeyCache`, `BundleBox`) mark `@unchecked Sendable` only when every mutable stored property is guarded by `NSLock` (or immutable after `init`), and **never sleep or await while holding a lock**.
 - **Bundle & plist parity (`scripts/verify.sh`):**
+  - The app, widget, and `ClaudeBridge` must each declare the [deployment target](../commands.md#package--app-builds) in the Mach-O `minos` field. The script compares all three binaries against the app’s `LSMinimumSystemVersion`.
   - `MacPulse.app` (`com.anykey.MacPulse`) and `PulseWidget.appex` (`com.anykey.MacPulse.Widget`) must share identical `CFBundleVersion`, `CFBundleShortVersionString`, `LSMinimumSystemVersion`, and `PulseGroup` values, signed with matching `com.apple.security.application-groups` entitlements, `arm64` architecture, and no `com.apple.security.get-task-allow` entitlement in `Release`.
   - `plutil -lint` validates `Config/*.plist`, `Config/*.entitlements`, and `MacPulse.xcodeproj/project.pbxproj`; `clang -Wall -Wextra -Werror -fsyntax-only` validates `scripts/measure.c`; `bash -n` validates `scripts/*.sh` and `Tests/Fixtures/Agents/*`.
 
