@@ -44,9 +44,16 @@ struct Entry: TimelineEntry {
 
 struct Schedule: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> Entry {
-        Entry(date: Date(), snapshot: nil, configuration: Configuration())
+        let now = Date()
+        return Entry(date: now, snapshot: .preview(at: now), configuration: Configuration())
     }
-    func snapshot(for configuration: Configuration, in context: Context) async -> Entry { read(configuration) }
+    func snapshot(for configuration: Configuration, in context: Context) async -> Entry {
+        let entry = read(configuration)
+        if context.isPreview, entry.snapshot == nil, !entry.upgrade {
+            return Entry(date: entry.date, snapshot: .preview(at: entry.date), configuration: configuration)
+        }
+        return entry
+    }
     func read(_ configuration: Configuration) -> Entry {
         var entry = Entry(date: Date(), snapshot: nil, configuration: configuration)
         guard let url = SharedGroup.url else { return entry }

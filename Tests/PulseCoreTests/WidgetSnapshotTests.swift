@@ -61,5 +61,11 @@ struct WidgetSnapshotTests {
                 #expect(value == s || value == cleared)
             } catch { Issue.record(error) }
         }
+        let preview = WidgetSnapshot.preview(at: now)
+        try preview.write(url)
+        let loadedPreview = try WidgetSnapshot.load(url)
+        #expect(loadedPreview == preview)
+        #expect(loadedPreview.agents.map(\.id) == [.codex, .agy])
+        #expect(loadedPreview.mac.fresh(.temperature, now, 60) == 52)
     }
 }

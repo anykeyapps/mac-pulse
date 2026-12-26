@@ -10,7 +10,13 @@ if [[ -e "$dest" || -L "$dest" ]]; then
 fi
 test -x "$app/Contents/MacOS/MacPulse"
 test -x "$app/Contents/MacOS/ClaudeBridge"
-test -x "$app/Contents/PlugIns/PulseWidget.appex/Contents/MacOS/PulseWidget"
+group=$(plutil -extract PulseGroup raw "$app/Contents/Info.plist")
+if [[ -n "$group" ]]; then
+  test -x "$app/Contents/PlugIns/PulseWidget.appex/Contents/MacOS/PulseWidget"
+else
+  test ! -e "$app/Contents/PlugIns/PulseWidget.appex"
+fi
+test ! -e "$app/Contents/embedded.provisionprofile"
 codesign --verify --deep --strict --verbose=2 "$app"
 if ! command -v uvx >/dev/null; then
   echo "Install uv to run dmgbuild (https://docs.astral.sh/uv/)." >&2

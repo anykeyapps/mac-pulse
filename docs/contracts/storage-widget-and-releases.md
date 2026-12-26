@@ -5,7 +5,10 @@
 
 ## Widget snapshot (`pulse-v1.json`) & App Group
 
-`SharedGroup` (`Shared/Group.swift`) resolves the shared container only when **both** `PulseTeam` (`$(DEVELOPMENT_TEAM)`) and `PulseGroup` (`$(PULSE_GROUP)`) are non-empty in `Info.plist` (`Config/App.plist`, `Config/Widget.plist`) and match the signed `com.apple.security.application-groups` entitlement (`com.anykey.MacPulse.shared` or `<TeamID>.com.anykey.MacPulse.shared`). In ad-hoc local builds with an empty `PulseTeam`, `SharedGroup.url` and `SharedGroup.defaults` return `nil`, disabling live widget exchange cleanly.
+`SharedGroup` (`Shared/Group.swift`) resolves the shared container only when **both** `PulseTeam` (`$(PULSE_ACTIVE_TEAM)`) and `PulseGroup` (`$(PULSE_ACTIVE_GROUP)`) are non-empty in `Info.plist` (`Config/App.plist`, `Config/Widget.plist`) and match the signed `com.apple.security.application-groups` entitlement (`com.anykey.MacPulse.shared` or `<TeamID>.com.anykey.MacPulse.shared`):
+
+- **Default builds (`PULSE_ENABLE_WIDGETS=NO`):** `MacPulse.app` omits `PulseWidget.appex`, `com.apple.security.application-groups`, and `embedded.provisionprofile` (`PulseTeam` and `PulseGroup` expand to `""`; `PulseWidget` compiles against `Config/WidgetSandbox.entitlements`), allowing Personal Team (`Apple Development`) and ad-hoc builds to run across Macs without restricted entitlements while `SharedGroup.url` and `SharedGroup.defaults` return `nil`.
+- **Widget-enabled builds (`PULSE_ENABLE_WIDGETS=YES`):** Embeds `PulseWidget.appex` and signs both bundles with `Config/App.entitlements` and `Config/Widget.entitlements` (`<TeamID>.com.anykey.MacPulse.shared` when `DEVELOPMENT_TEAM` is set, or `com.anykey.MacPulse.shared` in ad-hoc verification builds). When `PulseWidget` renders a gallery preview without a live container file (`placeholder` or `context.isPreview`), it falls back to `WidgetSnapshot.preview(at:)`.
 
 When active, `WidgetPublisher` atomically writes `<Container>/pulse-v1.json` (`WidgetSnapshot`, `Sources/PulseCore/WidgetSnapshot.swift`) and mirrors the language code to `SharedGroup.defaults` key `"language"`.
 
@@ -51,6 +54,6 @@ Unknown schemes or hosts are ignored (`AppRoute(url:) == nil`). In `PULSE_BENCHM
 
 ## Sources
 
-- `Shared/Group.swift`, `Config/App.plist`, `Config/Widget.plist`, `Config/App.entitlements`, `Config/Widget.entitlements`
+- `Shared/Group.swift`, `Config/App.plist`, `Config/Widget.plist`, `Config/App.entitlements`, `Config/Widget.entitlements`, `Config/WidgetSandbox.entitlements`
 - `Sources/PulseCore/WidgetSnapshot.swift`, `Sources/PulseCore/AppRoute.swift`, `Sources/PulseCore/Preferences.swift`
 - `Sources/PulseCore/UpdatePolicy.swift`, `App/Updates/Updates.swift`

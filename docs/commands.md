@@ -9,7 +9,7 @@
 # Build the MacPulseKit Swift package (PulseCore + PulseSources)
 swift build
 
-# Build the full Release app bundle (MacPulse.app, PulseWidget.appex, ClaudeBridge)
+# Build the default Release app bundle (MacPulse.app + ClaudeBridge; widgets omitted unless PULSE_ENABLE_WIDGETS=YES)
 xcodebuild -project MacPulse.xcodeproj -scheme MacPulse -destination 'platform=macOS' \
   -derivedDataPath .build/Xcode -configuration Release build
 ```
@@ -65,8 +65,8 @@ Runs in order:
 2. `clang -Wall -Wextra -Werror -fsyntax-only scripts/measure.c`.
 3. `plutil -lint` on `Config/*.plist`, `Config/*.entitlements`, and `MacPulse.xcodeproj/project.pbxproj`.
 4. `swift build` and `swift test`.
-5. `xcodebuild ... test` (`AppTests`) and `xcodebuild ... -configuration Release build`.
-6. Validate bundle IDs, `PulseGroup` entitlements, version parity, and signatures with `codesign --verify --deep --strict`. Check that the app, widget, and helper are `arm64` binaries with the same minimum macOS version and no `get-task-allow` entitlement.
+5. `xcodebuild ... test` (`AppTests`) and `xcodebuild ... -configuration Release` builds in both `PULSE_ENABLE_WIDGETS=YES` and default (`PULSE_ENABLE_WIDGETS=NO`) modes.
+6. Validate bundle IDs, `PulseGroup`/`PulseTeam` App Group parity (when widgets are enabled) and clean omission of `PulseWidget.appex`, `embedded.provisionprofile`, and `application-groups` (in default builds), plus `codesign --verify --deep --strict`. Check that all binaries are `arm64` with the same minimum macOS version and no `get-task-allow` entitlement.
 7. `git diff --check` and `git diff --cached --check`.
 
 ## Formatting
@@ -90,13 +90,19 @@ scripts/measure.sh background  # 60 s warm-up + 1800 s background run
 
 Builds a dedicated `Release` binary with `-DPULSE_BENCHMARK` into `.build/BenchXcode`, copies it to `.build/measure.XXXXXX/`, binds synthetic `codex` and `agy` fixtures, and samples `proc_pid_rusage` via `scripts/measure.c`. Interpretation and budget rules: [`conventions/performance.md`](./conventions/performance.md).
 
-## DMG packaging
+## DMG packaging & release signing
 
 ```sh
+# Package an already built MacPulse.app into a verified read-only DMG
 scripts/dmg.sh [path/to/MacPulse.app] [path/to/output.dmg]
+
+# Full pre-flight verify, signed Release build (Apple Development or Developer ID), and DMG creation
+scripts/release.sh [--identity "Apple Development"] [--team TEAM_ID] [--widgets] [--notarize PROFILE] [--overwrite]
 ```
 
-Defaults to `.build/Xcode/Build/Products/Release/MacPulse.app` → `.build/distribution/MacPulse.dmg`. Requires [`uv`](https://docs.astral.sh/uv/) (`uvx dmgbuild==2.0.0`). Renders 1×/2× Finder backgrounds via `scripts/dmg/Background.swift`, builds and mounts the read-only image in `${TMPDIR:-/tmp}`, verifies `.DS_Store`, `.background.tiff`, `/Applications` symlink, and strict code signatures, then copies the verified DMG to the destination without overwriting existing files or notarizing.
+`scripts/dmg.sh` defaults to `.build/Xcode/Build/Products/Release/MacPulse.app` → `.build/distribution/MacPulse.dmg`. Requires [`uv`](https://docs.astral.sh/uv/) (`uvx dmgbuild==2.0.0`). Renders 1×/2× Finder backgrounds via `scripts/dmg/Background.swift`, builds and mounts the read-only image in `${TMPDIR:-/tmp}`, verifies `.DS_Store`, `.background.tiff`, `/Applications` symlink, and strict code signatures, then copies the verified DMG to the destination without overwriting existing files or notarizing.
+
+`scripts/release.sh` runs `scripts/verify.sh`, resolves a signing identity from Keychain (or `--adhoc` for local packaging checks), builds a clean `Release` bundle (`PULSE_ENABLE_WIDGETS=NO` by default so Personal Team `Apple Development` builds carry no restricted App Group entitlements; pass `--widgets` with a paid Developer ID team to embed `PulseWidget.appex`, and `--notarize <profile>` to submit to `notarytool` and staple), packages and signs `MacPulse.dmg`, and prints the SHA-256 digest. Widget flag contract: [`contracts/storage-widget-and-releases.md`](./contracts/storage-widget-and-releases.md#widget-snapshot-pulse-v1json--app-group).
 
 ## Claude status-line manual disconnect
 
@@ -109,5 +115,5 @@ Restores `~/.claude/settings.json` from `~/.claude/mac-pulse/original.json` even
 ## Sources
 
 - `Package.swift`, `.swift-format`
-- `scripts/verify.sh`, `scripts/measure.sh`, `scripts/measure.c`, `scripts/dmg.sh`
+- `scripts/verify.sh`, `scripts/measure.sh`, `scripts/measure.c`, `scripts/dmg.sh`, `scripts/release.sh`
 - `App/Bootstrap/AppBootstrap.swift`, `ClaudeBridge/main.swift`

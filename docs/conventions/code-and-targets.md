@@ -16,7 +16,7 @@
   - Classes using manual synchronization (`ProcessSlot`, `CancellationFlag`, `ValidatedKeyCache`, `BundleBox`) mark `@unchecked Sendable` only when every mutable stored property is guarded by `NSLock` (or immutable after `init`), and **never sleep or await while holding a lock**.
 - **Bundle & plist parity (`scripts/verify.sh`):**
   - The app, widget, and `ClaudeBridge` must each declare the [deployment target](../commands.md#package--app-builds) in the Mach-O `minos` field. The script compares all three binaries against the app’s `LSMinimumSystemVersion`.
-  - `MacPulse.app` (`com.anykey.MacPulse`) and `PulseWidget.appex` (`com.anykey.MacPulse.Widget`) must share identical `CFBundleVersion`, `CFBundleShortVersionString`, `LSMinimumSystemVersion`, and `PulseGroup` values, signed with matching `com.apple.security.application-groups` entitlements, `arm64` architecture, and no `com.apple.security.get-task-allow` entitlement in `Release`.
+  - In widget-enabled builds (`PULSE_ENABLE_WIDGETS=YES`), `MacPulse.app` (`com.anykey.MacPulse`) and `PulseWidget.appex` (`com.anykey.MacPulse.Widget`) must share identical `CFBundleVersion`, `CFBundleShortVersionString`, `LSMinimumSystemVersion`, `PulseGroup`, and `PulseTeam` values, signed with matching `com.apple.security.application-groups` entitlements. In default builds (`PULSE_ENABLE_WIDGETS=NO`), `MacPulse.app` omits `PulseWidget.appex`, `embedded.provisionprofile`, and `application-groups` entitlements. All `Release` binaries must be `arm64` with no `com.apple.security.get-task-allow` entitlement.
   - `plutil -lint` validates `Config/*.plist`, `Config/*.entitlements`, and `MacPulse.xcodeproj/project.pbxproj`; `clang -Wall -Wextra -Werror -fsyntax-only` validates `scripts/measure.c`; `bash -n` validates `scripts/*.sh` and `Tests/Fixtures/Agents/*`.
 
 ## Observed
@@ -36,5 +36,5 @@
 ## Sources
 
 - `Package.swift`, `.swift-format`, `MacPulse.xcodeproj/project.pbxproj`
-- `Config/App.plist`, `Config/Widget.plist`, `Config/App.entitlements`, `Config/Widget.entitlements`
+- `Config/App.plist`, `Config/Widget.plist`, `Config/App.entitlements`, `Config/Widget.entitlements`, `Config/WidgetSandbox.entitlements`
 - `App/Environment/AppEnvironment.swift`, `scripts/verify.sh`

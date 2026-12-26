@@ -64,4 +64,27 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         }
         return snapshot
     }
+    public static func preview(at now: Date = Date()) -> Self {
+        var mac = SystemSnapshot(total: 24 * 1_073_741_824)
+        for (metric, value) in [
+            (SystemMetric.ram, 16.8 * 1_073_741_824), (.swap, 2.1 * 1_073_741_824), (.cpu, 18),
+            (.swapRate, 0), (.swapDelta, 0.3 * 1_073_741_824), (.pressure, 1), (.thermal, 0),
+            (.temperature, 52),
+        ] {
+            mac[metric].record(value, at: now)
+        }
+        var codex = AgentReading(.codex)
+        codex.data.record(
+            [
+                QuotaWindow(minutes: 300, used: 36, reset: now + 3600)!,
+                QuotaWindow(minutes: 10080, used: 68, reset: now + 172800)!,
+            ], at: now - 120)
+        var agy = AgentReading(.agy, group: "Gemini Models")
+        agy.data.record(
+            [
+                QuotaWindow(minutes: 300, used: 19, reset: now + 7200)!,
+                QuotaWindow(minutes: 10080, used: 44, reset: now + 345600)!,
+            ], at: now - 120)
+        return Self(mac: mac, agents: [codex, agy], at: now, interval: 300, stopped: false)
+    }
 }

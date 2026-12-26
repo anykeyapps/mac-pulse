@@ -152,21 +152,19 @@
 			files = ();
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		000000000000000000A00015 = {
-			isa = PBXBuildFile;
-			fileRef = 000000000000000000A00007;
-			settings = {
-				ATTRIBUTES = (RemoveHeadersOnCopy);
-			};
-		};
 		000000000000000000A00016 = {
-			isa = PBXCopyFilesBuildPhase;
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
-			files = (000000000000000000A00015);
-			runOnlyForDeploymentPostprocessing = 0;
-			dstPath = "";
-			dstSubfolderSpec = 13;
+			files = ();
+			inputFileListPaths = ();
+			inputPaths = ();
 			name = "Embed App Extensions";
+			outputFileListPaths = ();
+			outputPaths = ();
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "set -euo pipefail\ndest=\"${CODESIGNING_FOLDER_PATH}/Contents/PlugIns\"\nif [[ \"${PULSE_ENABLE_WIDGETS:-NO}\" == \"YES\" ]]; then\n  rm -rf \"$dest/PulseWidget.appex\"\n  mkdir -p \"$dest\"\n  ditto \"${BUILT_PRODUCTS_DIR}/PulseWidget.appex\" \"$dest/PulseWidget.appex\"\nelse\n  rm -rf \"$dest/PulseWidget.appex\"\n  rmdir \"$dest\" 2>/dev/null || true\nfi\n";
 		};
 		000000000000000000A00017 = {
 			isa = XCBuildConfiguration;
@@ -177,10 +175,11 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks";
 				INFOPLIST_FILE = "Config/App.plist";
-				CODE_SIGN_ENTITLEMENTS = "Config/App.entitlements";
+				CODE_SIGN_ENTITLEMENTS = "$(PULSE_APP_ENTITLEMENTS_$(PULSE_ENABLE_WIDGETS))";
 				INFOPLIST_KEY_CFBundleDisplayName = "Mac Pulse";
-				INFOPLIST_KEY_PulseGroup = "$(PULSE_GROUP)";
+				INFOPLIST_KEY_PulseGroup = "$(PULSE_ACTIVE_GROUP)";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 			};
 		};
 		000000000000000000A00018 = {
@@ -192,10 +191,11 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks";
 				INFOPLIST_FILE = "Config/App.plist";
-				CODE_SIGN_ENTITLEMENTS = "Config/App.entitlements";
+				CODE_SIGN_ENTITLEMENTS = "$(PULSE_APP_ENTITLEMENTS_$(PULSE_ENABLE_WIDGETS))";
 				INFOPLIST_KEY_CFBundleDisplayName = "Mac Pulse";
-				INFOPLIST_KEY_PulseGroup = "$(PULSE_GROUP)";
+				INFOPLIST_KEY_PulseGroup = "$(PULSE_ACTIVE_GROUP)";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 			};
 		};
 		000000000000000000A00019 = {
@@ -244,9 +244,9 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks";
 				INFOPLIST_FILE = "Config/Widget.plist";
-				CODE_SIGN_ENTITLEMENTS = "Config/Widget.entitlements";
+				CODE_SIGN_ENTITLEMENTS = "$(PULSE_WIDGET_ENTITLEMENTS_$(PULSE_ENABLE_WIDGETS))";
 				INFOPLIST_KEY_CFBundleDisplayName = "Mac Pulse";
-				INFOPLIST_KEY_PulseGroup = "$(PULSE_GROUP)";
+				INFOPLIST_KEY_PulseGroup = "$(PULSE_ACTIVE_GROUP)";
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				SKIP_INSTALL = YES;
 				ENABLE_APP_SANDBOX = YES;
@@ -261,9 +261,9 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks";
 				INFOPLIST_FILE = "Config/Widget.plist";
-				CODE_SIGN_ENTITLEMENTS = "Config/Widget.entitlements";
+				CODE_SIGN_ENTITLEMENTS = "$(PULSE_WIDGET_ENTITLEMENTS_$(PULSE_ENABLE_WIDGETS))";
 				INFOPLIST_KEY_CFBundleDisplayName = "Mac Pulse";
-				INFOPLIST_KEY_PulseGroup = "$(PULSE_GROUP)";
+				INFOPLIST_KEY_PulseGroup = "$(PULSE_ACTIVE_GROUP)";
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				SKIP_INSTALL = YES;
 				ENABLE_APP_SANDBOX = YES;
@@ -430,7 +430,21 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				PULSE_GROUP = "$(TeamIdentifierPrefix)com.anykey.MacPulse.shared";
+				PULSE_ENABLE_WIDGETS = NO;
+				PULSE_TEAM_PREFIX_ = "";
+				PULSE_TEAM_PREFIX_YES = "";
+				PULSE_TEAM_PREFIX_NO = "$(DEVELOPMENT_TEAM).";
+				PULSE_GROUP = "$(PULSE_TEAM_PREFIX_$(_DEVELOPMENT_TEAM_IS_EMPTY))com.anykey.MacPulse.shared";
+				PULSE_ACTIVE_GROUP_NO = "";
+				PULSE_ACTIVE_GROUP_YES = "$(PULSE_GROUP)";
+				PULSE_ACTIVE_GROUP = "$(PULSE_ACTIVE_GROUP_$(PULSE_ENABLE_WIDGETS))";
+				PULSE_ACTIVE_TEAM_NO = "";
+				PULSE_ACTIVE_TEAM_YES = "$(DEVELOPMENT_TEAM)";
+				PULSE_ACTIVE_TEAM = "$(PULSE_ACTIVE_TEAM_$(PULSE_ENABLE_WIDGETS))";
+				PULSE_APP_ENTITLEMENTS_NO = "";
+				PULSE_APP_ENTITLEMENTS_YES = "Config/App.entitlements";
+				PULSE_WIDGET_ENTITLEMENTS_NO = "Config/WidgetSandbox.entitlements";
+				PULSE_WIDGET_ENTITLEMENTS_YES = "Config/Widget.entitlements";
 				CLANG_ENABLE_MODULES = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				ENABLE_TESTABILITY = YES;
@@ -453,7 +467,21 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				CODE_SIGN_STYLE = Manual;
-				PULSE_GROUP = "$(TeamIdentifierPrefix)com.anykey.MacPulse.shared";
+				PULSE_ENABLE_WIDGETS = NO;
+				PULSE_TEAM_PREFIX_ = "";
+				PULSE_TEAM_PREFIX_YES = "";
+				PULSE_TEAM_PREFIX_NO = "$(DEVELOPMENT_TEAM).";
+				PULSE_GROUP = "$(PULSE_TEAM_PREFIX_$(_DEVELOPMENT_TEAM_IS_EMPTY))com.anykey.MacPulse.shared";
+				PULSE_ACTIVE_GROUP_NO = "";
+				PULSE_ACTIVE_GROUP_YES = "$(PULSE_GROUP)";
+				PULSE_ACTIVE_GROUP = "$(PULSE_ACTIVE_GROUP_$(PULSE_ENABLE_WIDGETS))";
+				PULSE_ACTIVE_TEAM_NO = "";
+				PULSE_ACTIVE_TEAM_YES = "$(DEVELOPMENT_TEAM)";
+				PULSE_ACTIVE_TEAM = "$(PULSE_ACTIVE_TEAM_$(PULSE_ENABLE_WIDGETS))";
+				PULSE_APP_ENTITLEMENTS_NO = "";
+				PULSE_APP_ENTITLEMENTS_YES = "Config/App.entitlements";
+				PULSE_WIDGET_ENTITLEMENTS_NO = "Config/WidgetSandbox.entitlements";
+				PULSE_WIDGET_ENTITLEMENTS_YES = "Config/Widget.entitlements";
 				CLANG_ENABLE_MODULES = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				ENABLE_TESTABILITY = NO;

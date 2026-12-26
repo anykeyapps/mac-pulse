@@ -32,7 +32,7 @@
 - **Live system health** — Monitor RAM, memory pressure, swap, CPU load, and CPU temperature with 15-minute sparklines.
 - **AI coding quotas in one place** — Track remaining 5-hour and weekly quotas alongside reset times across **Codex**, **Antigravity**, and **Claude Code**.
 - **Tailored menu bar** — Reorder metrics, pick compact or wide layouts, display quotas as **Bars**, **Rings**, or **Percentages**, and auto-hide swap until it reaches 500 MiB.
-- **Desktop widgets & smart alerts** — Add small or medium macOS widgets (*Summary*, *Quotas*, *Memory*) and opt in to low-quota or high-memory notifications.
+- **Smart alerts & opt-in widgets** — Opt in to low-quota or high-memory notifications (desktop WidgetKit support is included in source for Apple Developer Program App Group builds).
 - **Lightweight & battery-aware** — Driven by a single shared scheduler with an automatic **Save battery power** mode on MacBooks.
 - **Private by design** — Uses your existing local CLI sessions and status events; never reads chat histories or token files, signs you in, or runs models.
 - **Bilingual** — Built-in **English** and **Russian** interfaces (or follow your macOS language).
@@ -42,6 +42,9 @@
 1. Download the latest **`MacPulse.dmg`** from [GitHub Releases](https://github.com/anykeyapps/mac-pulse/releases).
 2. Open the disk image and drag **MacPulse.app** into **Applications**.
 3. Launch **Mac Pulse** — it appears directly in your menu bar with no Dock icon.
+
+> [!NOTE]
+> Initial community builds are signed without Apple Developer Program notarization. If macOS blocks the first launch, allow **Mac Pulse** under **System Settings → Privacy & Security → Open Anyway** (or run `xattr -dr com.apple.quarantine /Applications/MacPulse.app` in Terminal) and open it again.
 
 > [!TIP]
 > Left- or right-click the menu bar readings—or press **`⌃⌥P`** (customizable in **Settings → General**)—to open the live panel, then click the gear icon (or press **`⌘,`**) for **Settings**. If your menu bar is crowded and macOS hides the item, **`⌃⌥P`** still opens a floating panel, or you can open **Mac Pulse** again from Finder or Spotlight to bring **Settings** to the front.
@@ -113,12 +116,12 @@ If another tool modified `statusLine` after setup, automatic restoration stops s
 | :---: | :---: |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/widget-summary-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/widget-summary-light.png"><img alt="Mac Pulse Summary medium widget" src="docs/images/widget-summary-light.png" width="340"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/widget-quotas-dark.png"><source media="(prefers-color-scheme: light)" srcset="docs/images/widget-quotas-light.png"><img alt="Mac Pulse Quotas medium widget" src="docs/images/widget-quotas-light.png" width="340"></picture> |
 
-- **Widgets** — Available in small and medium sizes with independent settings per widget:
+- **Notifications** — Off by default so Mac Pulse never interrupts you unexpectedly. Enable alerts in **Settings → Notifications** for critical memory pressure or exhausted quotas, with customizable early-warning thresholds (defaulting to **90% used** / **10% remaining**).
+- **Widgets** *(requires paid Apple Developer Team App Group build, `PULSE_ENABLE_WIDGETS=YES`; omitted from default v1.0 DMG builds)* — Available in small and medium sizes with independent settings per widget:
   - **Summary** *(default)* combines key system metrics and remaining quotas.
   - **Quotas** shows ring gauges for one agent (small) or two agents (medium).
   - **Memory** highlights RAM occupancy, 5-minute swap change, swap-out rate, CPU, and temperature.
   - Widgets read a lightweight shared snapshot and never launch CLI processes themselves.
-- **Notifications** — Off by default so Mac Pulse never interrupts you unexpectedly. Enable alerts in **Settings → Notifications** for critical memory pressure or exhausted quotas, with customizable early-warning thresholds (defaulting to **90% used** / **10% remaining**).
 
 ### Power, privacy & updates
 
@@ -143,12 +146,12 @@ open .build/Xcode/Build/Products/Release/MacPulse.app --args --demo --panel
 The demo uses temporary preferences (starting in Russian; switchable to English in **Settings → General**), makes no network requests, and leaves your CLI profiles, notification permissions, and Login Items untouched. Pass `--errors` to preview missing-sensor and failed-agent states. Quit the demo before launching the app normally for live readings.
 
 > [!NOTE]
-> Local builds use ad hoc code signing by default. Live widget updates require both the app and widget extension to be signed under the same Apple Developer Team App Group; without a team, the shared widget container remains disabled.
+> Default builds (`PULSE_ENABLE_WIDGETS=NO`) omit `PulseWidget.appex` and App Group entitlements so Personal Team (`Apple Development`) and ad hoc builds run cleanly without restricted entitlements. Pass `PULSE_ENABLE_WIDGETS=YES` when building under an Apple Developer Program team to embed live desktop widgets.
 
 ### Verification, packaging & benchmarks
 
-- **Test & verify:** Run `scripts/verify.sh` to build the Swift package, run Swift Testing and XCTest suites, and validate Release binaries, bundle metadata, entitlements, and local signatures.
-- **Build a DMG:** Install [uv](https://docs.astral.sh/uv/) and run `scripts/dmg.sh`. It renders 1× and 2× Finder backgrounds, packages the app via `uvx` and [dmgbuild](https://pypi.org/project/dmgbuild/), and verifies the resulting `.build/distribution/MacPulse.dmg` (without overwriting existing images or notarizing).
+- **Test & verify:** Run `scripts/verify.sh` to build the Swift package, run Swift Testing and XCTest suites, and validate Release binaries, bundle metadata, entitlements, and local signatures across both widget-enabled and default build modes.
+- **Build & sign a release DMG:** Install [uv](https://docs.astral.sh/uv/) and run `scripts/release.sh` (or `scripts/dmg.sh` to package an existing `.app` bundle). It renders 1× and 2× Finder backgrounds, packages the app via `uvx` and [dmgbuild](https://pypi.org/project/dmgbuild/), signs and verifies `.build/distribution/MacPulse.dmg`, and prints its SHA-256 checksum.
 - **Sampling & benchmarks:** See [Scheduler and lifecycle](docs/architecture/scheduler-and-lifecycle.md), [System and thermal sampling](docs/architecture/system-and-thermal-sampling.md), and [Performance and lightweight footprint](docs/conventions/performance.md) for refresh policies, sensor methodology, and `scripts/measure.sh` resource benchmarks.
 
 ### Architecture
@@ -165,6 +168,6 @@ Detailed subsystem pages, IPC contracts, and contributor conventions live in [`d
 
 ## Credits
 
-Made by [AnyKey](https://anykey.sh) · [macpulse.anykey.sh](https://macpulse.anykey.sh)
+Made by [AnyKey](https://anykey.sh) · [macpulse.anykey.sh](https://macpulse.anykey.sh) · Released under the [MIT License](LICENSE).
 
 Bundled agent marks: Codex uses the monochrome ChatGPT template icon (`chatgptTemplate` at 1× and 2×) from OpenAI’s macOS app; Antigravity comes from [Google’s press kit](https://antigravity.google/press/); Claude comes from [Simple Icons 16.0.0](https://github.com/simple-icons/simple-icons/blob/16.0.0/icons/claude.svg).

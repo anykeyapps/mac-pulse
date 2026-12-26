@@ -31,7 +31,7 @@ Guidance for coding agents working in this repository.
 | [`docs/conventions/privacy-and-process-safety.md`](./docs/conventions/privacy-and-process-safety.md) | Handling CLI processes, user files, account identity, permissions, or network requests. |
 | [`docs/conventions/ui-and-localization.md`](./docs/conventions/ui-and-localization.md) | Menu bar geometry/contrast, units (`kb`/`mb`/`gb`/`mb/s`), `0` vs `—`, `Localizable.xcstrings` (`en`/`ru`), VoiceOver. |
 | [`docs/conventions/testing-and-verification.md`](./docs/conventions/testing-and-verification.md) | Writing Swift Testing or XCTest suites, synthetic fixtures, isolated `UserDefaults`, or running release checks. |
-| [`docs/commands.md`](./docs/commands.md) | Full command reference: builds, demo flags, test filters, `verify.sh`, `measure.sh`, `dmg.sh`. |
+| [`docs/commands.md`](./docs/commands.md) | Full command reference: builds, demo flags, test filters, `verify.sh`, `measure.sh`, `dmg.sh`, `release.sh`. |
 | [`docs/glossary.md`](./docs/glossary.md) | Project-specific terms and types (`ProcessSlot`, `RequestTicket`, `MenuGroup`, `SharedGroup`, `Heat` vs AppleSMC, …). |
 
 ## Verification gate
